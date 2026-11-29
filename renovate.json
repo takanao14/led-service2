@@ -13,7 +13,7 @@
   "timezone": "Asia/Tokyo",
   "minimumReleaseAge": "2 days",
   "constraints": {
-    "rust": "1.100.0"
+    "rust": "1.100.1"
   },
   "labels": ["dependencies", "renovate", "manual-review"],
   "osvVulnerabilityAlerts": true,
