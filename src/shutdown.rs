@@ -39,27 +39,6 @@ impl Drop for CancelOnDrop {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn cancellation_before_subscribing_is_not_lost() {
-        let shutdown = Shutdown::new();
-        shutdown.cancel();
-        tokio::time::timeout(std::time::Duration::from_secs(1), shutdown.cancelled())
-            .await
-            .unwrap();
-    }
-
-    #[test]
-    fn guard_cancels_on_exit() {
-        let shutdown = Shutdown::new();
-        drop(shutdown.guard());
-        assert!(shutdown.is_cancelled());
-    }
-}
-
 /// Cooperative cancellation and deadline checks between bounded units of work.
 pub struct Work<'a> {
     pub shutdown: &'a Shutdown,
@@ -84,4 +63,25 @@ pub enum Stopped {
     Shutdown,
     #[error("request deadline exceeded")]
     Deadline,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn cancellation_before_subscribing_is_not_lost() {
+        let shutdown = Shutdown::new();
+        shutdown.cancel();
+        tokio::time::timeout(std::time::Duration::from_secs(1), shutdown.cancelled())
+            .await
+            .unwrap();
+    }
+
+    #[test]
+    fn guard_cancels_on_exit() {
+        let shutdown = Shutdown::new();
+        drop(shutdown.guard());
+        assert!(shutdown.is_cancelled());
+    }
 }
